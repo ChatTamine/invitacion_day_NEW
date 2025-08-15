@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Carta para ser feliz</title>
+<style>
+  :root{
+    --rosa-1:#ffd6e0;
+    --rosa-2:#ffb6c1;
+    --rosa-3:#ffc1cc;
+    --fucsia:#ff4da6;
+    --oro:#c69c6d;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Georgia", serif;
+    color:#5a2a3a;
+    text-align:center;
+    background: linear-gradient(135deg,var(--rosa-1),var(--rosa-2),var(--rosa-3));
+    overflow-x:hidden;
+  }
+
+  /* Encabezado */
+  h1{
+    margin:36px 12px 8px;
+    font-size: clamp(28px,6vw,48px);
+    color:#fff;
+    text-shadow: 0 2px 8px #ff69b4;
+    animation: fadeIn 1.2s ease both;
+  }
+  .pregunta{
+    margin: 8px 16px 24px;
+    font-size: clamp(18px,3.5vw,24px);
+    color:#fff;
+    text-shadow: 0 1px 3px #c71585;
+    animation: fadeIn 1.5s ease both;
+  }
+
+  /* Botones */
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    padding:12px 28px;
+    margin:10px;
+    font-size:clamp(16px,3.5vw,20px);
+    border-radius:999px;
+    color:#fff;
+    background:linear-gradient(145deg,#ff85c1,var(--fucsia));
+    border:3px solid #fff0f5;
+    box-shadow:0 0 14px rgba(255,105,180,.8), inset 0 0 10px rgba(255,240,245,.9);
+    position:relative;
+    overflow:hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  .btn:hover{ transform:scale(1.07); box-shadow:0 0 24px rgba(255,105,180,1), inset 0 0 14px #ffe4e1; }
+  .btn::before{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);
+    transform: skewX(-20deg) translateX(-120%);
+    animation: shine 2.2s linear infinite;
+  }
+  .btn--no{ filter:saturate(.6) brightness(.95); cursor:default; }
+  .btn--no:hover{ transform:none; box-shadow:0 0 14px rgba(255,105,180,.6), inset 0 0 10px rgba(255,240,245,.8); }
+
+  /* Contenedores */
+  .oculto{ display:none; }
+  .wrap{ display:flex; justify-content:center; }
+
+  /* Pergamino medieval rosa (sin imágenes externas) */
+  .scroll{
+    width:min(92vw,720px);
+    padding:42px 28px;
+    margin:26px auto;
+    position:relative;
+    border-radius:20px;
+    color:#5a2a3a;
+    background:
+      radial-gradient(120% 120% at 50% -10%, rgba(255,255,255,.45), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255,182,193,.35) 0 2px, rgba(250,235,215,.35) 2px 4px),
+      radial-gradient(140% 90% at 50% 0%, #fff7ec 0%, #ffe9d2 50%, #ffe3cc 100%);
+    border:12px solid var(--oro);
+    box-shadow:
+      0 0 0 6px rgba(255,192,203,.45) inset,
+      0 20px 40px rgba(255,105,180,.35), 0 0 60px rgba(255,182,193,.55);
+    transform-origin: top center;
+    animation: unfold 900ms cubic-bezier(.2,.9,.2,1) both;
+    overflow:hidden;
+  }
+  /* Rulos de pergamino */
+  .scroll::before, .scroll::after{
+    content:"";
+    position:absolute;
+    left:18px; right:18px; height:20px;
+    background: radial-gradient(60% 220% at 50% -100%, rgba(0,0,0,.18) 0 35%, transparent 45% 100%),
+                radial-gradient(60% 220% at 50% 200%, rgba(0,0,0,.12) 0 35%, transparent 45% 100%);
+    filter: blur(1px);
+  }
+  .scroll::before{ top:-10px; }
+  .scroll::after{ bottom:-10px; }
+
+  .scroll h2{
+    margin:6px 0 12px;
+    font-size: clamp(22px,4.8vw,30px);
+    color:#a14e6a;
+    letter-spacing:.5px;
+  }
+  .scroll p{ font-size: clamp(16px,3.6vw,20px); line-height:1.6; margin:10px 0; }
+
+  /* Brillos sobre el pergamino */
+  .sparkle-overlay{
+    pointer-events:none;
+    position:absolute; inset:-40%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 35%),
+                radial-gradient(circle at 70% 60%, rgba(255,255,255,.18), transparent 45%),
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,.15), transparent 50%);
+    animation: rotateSlow 12s linear infinite;
+  }
+
+  /* Fondo: pétalos cayendo */
+  @keyframes fall {
+    0% { transform: translateY(-12vh) rotate(0deg); opacity: .95;}
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0;}
+  }
+  .petal{
+    position:fixed; top:-10vh;
+    width:14px; height:18px; border-radius:60% 40% 70% 30%;
+    background: radial-gradient(circle at 30% 30%, #fff, #ffc0cb 40%, #ff8fb3 70%);
+    box-shadow: 0 0 6px rgba(255,192,203,.7);
+    animation: fall linear infinite;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* Mariposa (CSS puro + aleteo realista) */
+  .butterfly{
+    position:fixed; left:-8vw; top: 40vh; width:48px; height:36px; pointer-events:none;
+    animation: fly var(--dur,16s) linear infinite;
+    z-index:2;
+  }
+  .butterfly .wing{
+    position:absolute; width:26px; height:34px; top:1px;
+    background: radial-gradient(circle at 60% 40%, rgba(255,255,255,.9) 0 20%, rgba(255,192,203,.9) 45%, rgba(199,21,133,.9) 85%);
+    box-shadow: inset 0 0 8px rgba(255,255,255,.6), 0 2px 10px rgba(255,105,180,.6);
+    border-radius: 70% 90% 60% 90% / 70% 70% 90% 90%;
+  }
+  .butterfly .wing.left{ left:0; transform-origin: 100% 50%; animation: flap .6s ease-in-out infinite; }
+  .butterfly .wing.right{ right:0; transform-origin: 0% 50%;  animation: flapR .6s ease-in-out infinite; }
+  .butterfly .body{
+    position:absolute; left:50%; top:6px; width:6px; height:24px; transform: translateX(-50%);
+    background: linear-gradient(#3b2330,#6b3a4e);
+    border-radius: 3px;
+    box-shadow: 0 0 4px rgba(0,0,0,.25) inset;
+  }
+  .butterfly .antenna{
+    position:absolute; width:14px; height:14px; border:2px solid #3b2330; border-bottom:none; border-left:none;
+    border-radius: 0 80% 0 0; top:0;
+  }
+  .butterfly .a1{ left:16px; transform: rotate(20deg); }
+  .butterfly .a2{ right:16px; transform: scaleX(-1) rotate(20deg); }
+
+  @keyframes flap   { 0%,100%{ transform: rotateZ(22deg) } 50%{ transform: rotateZ(-38deg) } }
+  @keyframes flapR  { 0%,100%{ transform: rotateZ(-22deg)} 50%{ transform: rotateZ( 38deg) } }
+
+  /* Trayectoria de vuelo con pequeñas ondas */
+  @keyframes fly{
+    0%   { transform: translateX(-12vw) translateY(0) }
+    20%  { transform: translateX(15vw) translateY(-4vh) }
+    40%  { transform: translateX(42vw) translateY(3vh) }
+    60%  { transform: translateX(70vw) translateY(-6vh) }
+    80%  { transform: translateX(95vw) translateY(2vh) }
+    100% { transform: translateX(120vw) translateY(0) }
+  }
+
+  /* Partículas de celebración */
+  .burst{
+    position: fixed; left:50%; top:50%;
+    transform: translate(-50%,-50%);
+    pointer-events:none; z-index:3;
+  }
+  .particle{
+    position:absolute; font-size:22px; will-change: transform, opacity;
+    animation: shoot 1000ms ease-out forwards;
+  }
+  @keyframes shoot{
+    0%{ opacity:1; transform: translate(0,0) scale(1) rotate(0deg); }
+    100%{ opacity:0; transform: translate(var(--dx), var(--dy)) scale(.8) rotate(360deg); }
+  }
+
+  /* Animaciones generales */
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(-12px)} to{opacity:1; transform:none} }
+  @keyframes unfold{
+    0%{ transform: perspective(800px) rotateX(-70deg) scaleY(.2); opacity:0; }
+    60%{ transform: perspective(800px) rotateX(10deg)  scaleY(1.02); opacity:1; }
+    100%{transform: perspective(800px) rotateX(0deg)   scaleY(1); }
+  }
+  @keyframes shine{ to{ transform: skewX(-20deg) translateX(120%); } }
+  @keyframes rotateSlow{ to{ transform: rotate(360deg); } }
+
+  /* Z-layers */
+  #start, #pergamino, #final{ position:relative; z-index:1; }
+
+</style>
+</head>
+<body>
+
+  <h1>💌 MENSJAE IMPORTANTE PARA LA PRINCESA MAS HERMOSA DEL MUNDO  💌</h1>
+  <p class="pregunta">¿Deseas seguir siendo feliz conmigo el resto de la vida?</p>
+  <div class="wrap">
+    <button class="btn" onclick="abrirPergamino()">💖 Sí 💖</button>
+    <button class="btn btn--no" title="Jeje… este no hace nada 😉">💔 No 💔</button>
+  </div>
+
+  <!-- Carta / Pergamino -->
+  <section id="pergamino" class="oculto">
+    <article class="scroll">
+      <div class="sparkle-overlay"></div>
+      <h2>Invitación especial</h2>
+      <p>
+        Day, quiero invitarte a una cita muy especial para celebrar 
+        algo que para mí vale más que cualquier fecha: tenerte un día más en mi vida. 
+        Han pasado casi cuatro años desde que empezamos esta historia y cada instante contigo 
+        sigue siendo un amor hermoso que me atrapa. 
+        Esa noche será para recordar lo que hemos construido, para reír, 
+        soñar y dejar que la pasión hable por nosotros. 
+        No te diré todos los detalles… solo puedo adelantarte que será una noche pensada para ti,
+         para nosotros, y para encender aún más la llama que nunca hemos dejado apagar.
+      </p>
+      <p>Con mucho amor: Michael ❤️</p>
+      <button class="btn" onclick="aceptar()">✨ Acepto ✨</button>
+    </article>
+  </section>
+
+  <!-- Mensaje final -->
+  <section id="final" class="oculto">
+    <article class="scroll">
+      <div class="sparkle-overlay"></div>
+      <h2>¡Felicitaciones! 🎉</h2>
+      <p>
+        Nos vemos el <strong>domingo 17 de agosto</strong>.<br/>
+        Lugar: <strong>sorpresa</strong> 🌸<br/>
+        Vestimenta: hermosa como siempre lo estás 💖<br/>
+        Hora: <strong>4:00 pm</strong> ⏰<br/>
+        Paso por ti ❤️<br/>
+        <em>Te amo</em>
+      </p>
+    </article>
+  </section>
+
+  <!-- Contenedor para la explosión -->
+  <div id="burst" class="burst oculta"></div>
+
+<script>
+  /* ---------- PÉTALOS CAYENDO (continuos) ---------- */
+  (function petals(){
+    const PETALS = 20;
+    for(let i=0;i<PETALS;i++){
+      const el = document.createElement('div');
+      el.className='petal';
+      resetPetal(el, true);
+      document.body.appendChild(el);
+      el.addEventListener('animationiteration', ()=> resetPetal(el, false));
+    }
+    function resetPetal(el, first){
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.animationDuration = (6 + Math.random()*6)+'s';
+      el.style.animationDelay = first ? (Math.random()*-6)+'s' : '0s';
+      el.style.opacity = .9;
+      el.style.filter = `hue-rotate(${Math.random()*20-10}deg)`;
+      el.style.transform = 'translateY(-12vh) rotate(0deg)';
+    }
+  })();
+
+  /* ---------- MARIPOSAS (aleteo y vuelo realista) ---------- */
+  (function butterflies(){
+    const COUNT = 6; // cuántas mariposas
+    for(let i=0;i<COUNT;i++){
+      spawnButterfly(i);
+    }
+    setInterval(()=> spawnButterfly(), 3500);
+
+    function spawnButterfly(seed){
+      const b = document.createElement('div');
+      b.className = 'butterfly';
+      // duración y altura inicial aleatorias
+      const dur = 14 + Math.random()*10;
+      b.style.setProperty('--dur', dur+'s');
+      b.style.top = (10 + Math.random()*70) + 'vh';
+      b.style.animationDelay = (-(Math.random()*dur))+'s';
+
+      // estructura de alas/cuerpo (sin imágenes)
+      b.innerHTML = `
+        <div class="wing left"></div>
+        <div class="wing right"></div>
+        <div class="body"></div>
+        <div class="antenna a1"></div>
+        <div class="antenna a2"></div>
+      `;
+      document.body.appendChild(b);
+      // remover luego de un ciclo para no saturar
+      setTimeout(()=> b.remove(), (dur+1)*1000);
+    }
+  })();
+
+  /* ---------- FLUJO: ABRIR PERGAMINO & ACEPTAR ---------- */
+  function abrirPergamino(){
+    document.getElementById('pergamino').classList.remove('oculto');
+    // scroll al pergamino para móviles
+    setTimeout(()=> window.scrollTo({top: document.getElementById('pergamino').offsetTop - 10, behavior:'smooth'}), 150);
+  }
+
+  function aceptar(){
+    // Explosión de flores y estrellas
+    fireBurst();
+    // Mostrar mensaje final tras el efecto
+    setTimeout(()=>{
+      document.getElementById('pergamino').classList.add('oculto');
+      document.getElementById('final').classList.remove('oculto');
+      setTimeout(()=> window.scrollTo({top: document.getElementById('final').offsetTop - 10, behavior:'smooth'}), 50);
+    }, 1100);
+  }
+
+  /* ---------- PARTÍCULAS (flores, estrellas y destellos) ---------- */
+  function fireBurst(){
+    const burst = document.getElementById('burst');
+    burst.classList.remove('oculto');
+    const symbols = ['🌸','✨','💖','❀','⭐','✺'];
+    const N = 28;
+    for(let i=0;i<N;i++){
+      const p = document.createElement('div');
+      p.className='particle';
+      p.textContent = symbols[i % symbols.length];
+      const angle = (Math.PI*2) * (i/N) + (Math.random()*0.8-0.4);
+      const radius = 90 + Math.random()*80;
+      const dx = Math.cos(angle)*radius;
+      const dy = Math.sin(angle)*(-radius*0.9); // más hacia arriba
+      p.style.setProperty('--dx', dx+'px');
+      p.style.setProperty('--dy', dy+'px');
+      p.style.left = '0px';
+      p.style.top  = '0px';
+      p.style.fontSize = (18 + Math.random()*10)+'px';
+      burst.appendChild(p);
+      setTimeout(()=> p.remove(), 1200);
+    }
+    setTimeout(()=> burst.classList.add('oculto'), 1200);
+  }
+</script>
+</body>
+</html>
+
